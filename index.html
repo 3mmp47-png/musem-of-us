@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MUSEM OF US</title>
+  <link id="site-favicon" rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&family=Mali:wght@500;600&family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- ====================================================================
+       1. PASSCODE ENTRANCE GATE
+       ==================================================================== -->
+  <section id="lock-screen" class="lock-screen" role="dialog" aria-label="ใส่รหัสเข้าชมพิพิธภัณฑ์">
+    <div class="lock-card">
+      <div class="lock-top-meta">
+        <span>PRIVATE EXHIBITION</span>
+        <span id="lock-ticket-no">TICKET #002</span>
+      </div>
+
+      <p class="lock-prompt">ใส่วันครบรอบเพื่อรับบัตรเข้าชม</p>
+      <p class="lock-sub" id="lock-hint">รหัส 4 หลัก (ใบ้: 3006)</p>
+
+      <div class="passcode-dots" id="passcode-dots" aria-live="polite">
+        <span></span><span></span><span></span><span></span>
+      </div>
+      <p class="lock-error" id="lock-error" aria-live="polite">&nbsp;</p>
+
+      <div class="keypad" id="keypad">
+        <button type="button" data-key="1">1</button>
+        <button type="button" data-key="2">2</button>
+        <button type="button" data-key="3">3</button>
+        <button type="button" data-key="4">4</button>
+        <button type="button" data-key="5">5</button>
+        <button type="button" data-key="6">6</button>
+        <button type="button" data-key="7">7</button>
+        <button type="button" data-key="8">8</button>
+        <button type="button" data-key="9">9</button>
+        <button type="button" class="keypad-ghost" id="keypad-skip">ข้าม</button>
+        <button type="button" data-key="0">0</button>
+        <button type="button" class="keypad-ghost" id="keypad-back" aria-label="ลบ">⌫</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Minimal Top Gallery Status Strip -->
+  <header class="gallery-topbar">
+    <div class="topbar-left">
+      <span class="gallery-badge" id="secret-settings-trigger">
+        <img id="topbar-logo-img" class="topbar-logo-img" src="favicon.svg" alt="" />
+        <span id="topbar-site-name">MUSEM OF US</span>
+      </span>
+    </div>
+
+    <div class="topbar-photostrip-wrap" aria-label="แถบรูปความทรงจำทั้งหมด">
+      <div class="topbar-photostrip" id="topbar-photostrip">
+        <!-- Dynamically populated photobooth strip of all exhibits -->
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      <span class="live-ticker" id="topbar-days">165 DAYS · 30 JUN 2026</span>
+    </div>
+  </header>
+
+  <!-- ====================================================================
+       VIEW 1: INTERACTIVE MUSEUM MODE (Horizontal Exhibition Walk-Through)
+       ==================================================================== -->
+  <main id="museum-view" class="view-panel is-active">
+    <div class="gallery-hall" id="gallery-hall">
+      <!-- Wall 0: Exhibition Entrance Title Wall -->
+      <section class="exhibit-station entrance-wall">
+        <div class="wall-spotlight" aria-hidden="true"></div>
+        <div class="entrance-content">
+          <p class="mono-label">ANNIVERSARY COLLECTION · <span id="entrance-since">SINCE 30 JUNE 2026</span></p>
+          <h1 class="exhibition-title" id="hero-title">
+            <span id="hero-name-a">For u chalisa</span>
+            <span class="title-amp" id="hero-name-b">&lt;3</span>
+          </h1>
+          <p class="exhibition-desc" id="hero-lead">
+            นิทรรศการส่วนตัวที่รวบรวมความทรงจำ รูปถ่าย และเรื่องราวเล็กๆ ของเราสองคน เดินเลื่อนไปทางขวาเพื่อชมชิ้นงาน หรือกดเพิ่มเรื่องราวใหม่ขึ้นผนังได้เลย
+          </p>
+
+          <!-- Live Anniversary Counter (Since 30 June 2026) -->
+          <div class="exhibit-clock" aria-label="เวลาวันครบรอบของเรา">
+            <div class="clock-item">
+              <strong id="cnt-years">0</strong>
+              <span>YEARS</span>
+            </div>
+            <div class="clock-item">
+              <strong id="cnt-months">0</strong>
+              <span>MONTHS</span>
+            </div>
+            <div class="clock-item">
+              <strong id="cnt-days">0</strong>
+              <span>DAYS</span>
+            </div>
+            <div class="clock-item clock-wide">
+              <strong id="cnt-clock">00:00:00</strong>
+              <span>ANNIVERSARY TIME</span>
+            </div>
+          </div>
+
+          <div class="entrance-actions">
+            <button type="button" class="walk-btn" id="start-walk-btn">
+              เริ่มเดินชมพิพิธภัณฑ์ →
+            </button>
+            <button type="button" class="ghost-walk-btn" id="hero-add-story-btn">
+              + เพิ่มเรื่องราวใหม่
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Dynamic Exhibit Frames Container -->
+      <div class="exhibits-track" id="exhibits-track">
+        <!-- Rendered dynamically from JS -->
+      </div>
+
+      <!-- Final Wall: Add New Story Empty Frame -->
+      <section class="exhibit-station add-wall-station">
+        <div class="wall-spotlight" aria-hidden="true"></div>
+        <button type="button" class="empty-frame-card" id="wall-add-btn">
+          <span class="empty-frame-plus">+</span>
+          <strong>เพิ่มเรื่องราวใหม่เข้าพิพิธภัณฑ์</strong>
+          <span>อัปโหลดรูปภาพ ตั้งชื่อเรื่อง และเขียนความทรงจำของเราเก็บไว้บนผนังนี้</span>
+        </button>
+      </section>
+    </div>
+
+    <!-- Horizontal Walk Controls & Floor Progress -->
+    <div class="walk-hud">
+      <button type="button" class="hud-arrow" id="walk-prev" aria-label="เดินไปทางซ้าย">←</button>
+      <div class="walk-progress-wrap">
+        <div class="walk-progress-bar" id="walk-progress-bar"></div>
+      </div>
+      <span class="walk-count" id="walk-count">4 ชิ้นงาน</span>
+      <button type="button" class="hud-arrow" id="walk-next" aria-label="เดินไปทางขวา">→</button>
+    </div>
+  </main>
+
+  <!-- ====================================================================
+       MODAL 1: INSPECT EXHIBIT (Zoomed Artwork + Full Story + Delete)
+       ==================================================================== -->
+  <div id="inspect-modal" class="modal" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal-backdrop" id="inspect-backdrop"></div>
+    <div class="inspect-sheet">
+      <button type="button" class="close-x inspect-close" id="inspect-close" aria-label="ปิด">✕</button>
+      <div class="inspect-photo">
+        <img id="inspect-img" src="" alt="" />
+      </div>
+      <div class="inspect-plaque">
+        <div class="inspect-tags">
+          <span class="mono-label" id="inspect-code">ITEM 01</span>
+          <span class="cat-chip" id="inspect-cat">เดต &amp; เที่ยว</span>
+        </div>
+        <h2 id="inspect-title"></h2>
+        <p class="inspect-meta" id="inspect-meta"></p>
+        <p class="inspect-story" id="inspect-story"></p>
+        <div class="inspect-actions">
+          <button type="button" class="outline-pill-btn danger-btn" id="inspect-delete-btn">
+            ลบชิ้นงานนี้ออกจากผนัง
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       MODAL 2: ADD NEW STORY TO MUSEUM (Curator Studio)
+       ==================================================================== -->
+  <div id="add-story-modal" class="modal" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal-backdrop" id="add-story-backdrop"></div>
+    <div class="curator-sheet">
+      <div class="sheet-header">
+        <div>
+          <span class="mono-label">CURATOR STUDIO</span>
+          <h3>เพิ่มเรื่องราวใหม่ขึ้นผนังพิพิธภัณฑ์</h3>
+        </div>
+        <button type="button" class="close-x" id="add-story-close" aria-label="ปิด">✕</button>
+      </div>
+
+      <form id="add-story-form" class="curator-form">
+        <label class="photo-dropzone" id="photo-dropzone">
+          <input type="file" id="new-story-photo" accept="image/*" />
+          <img id="new-story-preview" src="" alt="" hidden />
+          <div id="dropzone-placeholder" class="dropzone-placeholder">
+            <span class="dropzone-icon">+</span>
+            <strong>เลือกรูปความทรงจำจากเครื่อง</strong>
+            <span>รองรับ JPG / PNG (หรือเว้นว่างเพื่อใช้ภาพตัวอย่าง)</span>
+          </div>
+        </label>
+
+        <div class="form-group">
+          <label for="new-story-title">ชื่อชิ้นงาน / เหตุการณ์</label>
+          <input type="text" id="new-story-title" placeholder="เช่น ทริปดูคอนเสิร์ตครั้งแรกของเรา" required />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="new-story-date">วันที่เกิดเหตุการณ์</label>
+            <input type="date" id="new-story-date" required />
+          </div>
+          <div class="form-group">
+            <label for="new-story-cat">หมวดหมู่ห้องจัดแสดง</label>
+            <select id="new-story-cat">
+              <option value="date">เดต &amp; เที่ยว</option>
+              <option value="daily">วันธรรมดา</option>
+              <option value="special">วันพิเศษ</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="new-story-place">สถานที่ / ฟิล์ม / โน้ตสั้นๆ</label>
+          <input type="text" id="new-story-place" placeholder="เช่น Bangkok · iPhone Photo" />
+        </div>
+
+        <div class="form-group">
+          <label for="new-story-text">เล่าเรื่องราวความทรงจำนี้</label>
+          <textarea
+            id="new-story-text"
+            rows="4"
+            placeholder="วันนั้นเกิดอะไรขึ้นบ้าง ทำไมเราถึงชอบความทรงจำนี้..."
+            required
+          ></textarea>
+        </div>
+
+        <button type="submit" class="accent-pill-btn full-width">แขวนขึ้นผนังพิพิธภัณฑ์</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       DRAWER: COUPLE SETTINGS
+       ==================================================================== -->
+  <aside id="editor-drawer" class="drawer" aria-hidden="true" aria-label="ตั้งค่าคู่เรา">
+    <div class="drawer-backdrop" id="drawer-backdrop"></div>
+    <div class="drawer-panel">
+      <div class="drawer-header">
+        <div>
+          <h3>ตั้งค่าข้อมูลคู่เรา</h3>
+          <p>แก้ชื่อ รหัสผ่าน วันครบรอบ และจดหมาย</p>
+        </div>
+        <button type="button" class="close-x" id="drawer-close" aria-label="ปิด">✕</button>
+      </div>
+
+      <form id="editor-form" class="drawer-body">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="cfg-site-name">ชื่อเว็บ (แท็บเบราว์เซอร์ &amp; ป้ายมุมซ้าย)</label>
+            <input type="text" id="cfg-site-name" placeholder="MUSEM OF US" required />
+          </div>
+          <div class="form-group">
+            <label for="cfg-logo-file">เปลี่ยนโลโก้รูปเว็บ</label>
+            <label class="file-pick-btn">
+              <span id="logo-file-label">เลือกรูปโลโก้</span>
+              <input type="file" id="cfg-logo-file" accept="image/*" />
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="cfg-display-title">ชื่อหัวข้อหน้าแรก</label>
+          <input type="text" id="cfg-display-title" required />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="cfg-start-date">วันครบรอบเริ่มต้น</label>
+            <input type="date" id="cfg-start-date" required />
+          </div>
+          <div class="form-group">
+            <label for="cfg-passcode">รหัสเข้าชม (4 หลัก)</label>
+            <input type="text" id="cfg-passcode" maxlength="4" pattern="[0-9]{4}" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="cfg-lead">คำโปรยหน้าทางเข้าพิพิธภัณฑ์</label>
+          <textarea id="cfg-lead" rows="3"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="cfg-youtube-url">ลิงก์เพลง YouTube (เพลงคลอเว็บ)</label>
+          <input
+            type="text"
+            id="cfg-youtube-url"
+            placeholder="วางลิงก์ https://youtu.be/... หรือเว้นว่างเพื่อใช้เพลงเปียโน"
+          />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="cfg-youtube-start">เริ่มเล่นตั้งแต่เวลา (นาที:วินาที)</label>
+            <input
+              type="text"
+              id="cfg-youtube-start"
+              placeholder="เช่น 01:22 หรือ 00:00"
+            />
+          </div>
+          <div class="form-group">
+            <label for="cfg-audio-file">หรือใช้ไฟล์เพลงจากเครื่อง (MP3)</label>
+            <label class="file-pick-btn">
+              <span id="audio-file-label">เลือกไฟล์ MP3 / M4A</span>
+              <input type="file" id="cfg-audio-file" accept="audio/*" />
+            </label>
+          </div>
+        </div>
+
+        <div id="yt-player-host" class="yt-embed-box" hidden></div>
+        <p id="yt-file-warning" class="yt-warning" hidden>
+          หมายเหตุ: เบราว์เซอร์บล็อกการเล่น YouTube แบบฝังเมื่อเปิดจากไฟล์ตรง (file://) — แนะนำให้เปิดผ่าน Local Server หรือเลือกไฟล์เพลง MP3 จากเครื่องด้านบนแทนครับ
+        </p>
+
+        <div class="form-group">
+          <label>ควบคุมเพลงคลอในพิพิธภัณฑ์</label>
+          <button type="button" id="settings-music-toggle" class="outline-pill-btn full-width">
+            เปิด/ปิดเพลงคลอ
+          </button>
+        </div>
+
+        <audio id="local-audio-player" loop preload="auto"></audio>
+
+        <div class="drawer-actions">
+          <button type="submit" class="accent-pill-btn full-width">บันทึกการตั้งค่า</button>
+          <button type="button" id="export-data-btn" class="dark-pill-btn full-width">
+            ดาวน์โหลด data.js สำหรับเอาขึ้นเว็บ (รูปไม่หาย)
+          </button>
+          <div class="drawer-secondary">
+            <button type="button" id="relock-btn" class="outline-pill-btn">ลองหน้าบัตรเข้าชม</button>
+            <button type="button" id="reset-btn" class="outline-pill-btn">รีเซ็ตทั้งหมด</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </aside>
+
+  <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="data.js"></script>
+  <script src="music.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

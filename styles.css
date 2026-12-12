@@ -1,0 +1,2151 @@
+/* ==========================================================================
+   MUSEUM OF US — Warm Sunlit Wooden Gallery & Heartwarming Exhibition
+   Late-afternoon golden sunlight, warm linen walls, walnut frames, espresso ink.
+   Minimal, cozy, intimate, not sugary, never cold.
+   ========================================================================== */
+
+:root {
+  --wall: #f3eadf;
+  --wall-light: #faf5ee;
+  --floor: #e1d2be;
+  --floor-deep: #d4c1a8;
+  --card: #fffdf9;
+  --dark: #2c221d;         /* Warm roasted espresso */
+  --wood: #5b4130;         /* Natural walnut frame */
+  --ink: #2f241e;          /* Warm espresso ink */
+  --ink-soft: #6b5a50;
+  --ink-muted: #9a897e;
+
+  --accent: #c56a4b;       /* Warm terracotta clay */
+  --accent-hover: #ad5639;
+  --accent-soft: #f7e6dc;
+  --honey: #e8b97e;        /* Soft golden sunlight */
+  --heart: #d45d5d;
+
+  --line: rgba(47, 36, 30, 0.11);
+  --line-strong: rgba(47, 36, 30, 0.2);
+
+  --font-sans: "Anuphan", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: "Space Grotesk", "Anuphan", sans-serif;
+  --font-mono: "Space Mono", ui-monospace, monospace;
+  --font-hand: "Mali", "Anuphan", cursive;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: var(--wall);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+body.is-locked {
+  overflow: hidden;
+}
+
+.mono-label,
+.mono-label-light {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+
+.mono-label {
+  color: var(--ink-muted);
+}
+
+.mono-label-light {
+  color: rgba(250, 243, 232, 0.65);
+}
+
+/* ==========================================================================
+   1. Warm Passcode Entrance Gate
+   ========================================================================== */
+.lock-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background:
+    radial-gradient(circle at 50% 15%, #fff9ef 0%, var(--wall) 68%);
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+  transition: opacity 0.55s ease, visibility 0.55s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.lock-screen.is-unlocked {
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(1.03);
+  pointer-events: none;
+}
+
+.lock-card {
+  width: min(360px, 100%);
+  background: var(--card);
+  border: 1px solid var(--line-strong);
+  border-radius: 26px;
+  padding: 1.9rem 1.75rem 1.75rem;
+  text-align: center;
+  box-shadow: 0 24px 60px rgba(91, 65, 48, 0.12);
+}
+
+.lock-top-meta {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  color: var(--accent);
+  padding-bottom: 0.85rem;
+  margin-bottom: 1.25rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.lock-prompt {
+  font-size: 1.22rem;
+  font-weight: 600;
+  margin: 0 0 0.3rem;
+}
+
+.lock-sub {
+  font-size: 0.85rem;
+  color: var(--ink-muted);
+  margin: 0 0 1.25rem;
+}
+
+.passcode-dots {
+  display: flex;
+  justify-content: center;
+  gap: 0.85rem;
+  margin-bottom: 0.45rem;
+}
+
+.passcode-dots span {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  border: 1.5px solid var(--line-strong);
+  transition: all 0.2s ease;
+}
+
+.passcode-dots span.filled {
+  background: var(--accent);
+  border-color: var(--accent);
+  transform: scale(1.18);
+}
+
+.passcode-dots.shake {
+  animation: shake 0.36s ease;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-8px); }
+  50% { transform: translateX(8px); }
+  75% { transform: translateX(-5px); }
+}
+
+.lock-error {
+  font-size: 0.8rem;
+  color: var(--heart);
+  margin: 0 0 1rem;
+  min-height: 1.3em;
+}
+
+.keypad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.55rem;
+}
+
+.keypad button {
+  height: 52px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: var(--wall-light);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.1s ease;
+}
+
+.keypad button:hover {
+  background: var(--accent-soft);
+}
+
+.keypad button:active {
+  transform: scale(0.95);
+}
+
+.keypad .keypad-ghost {
+  background: transparent;
+  border-color: transparent;
+  font-family: var(--font-sans);
+  font-size: 0.86rem;
+  color: var(--ink-muted);
+}
+
+/* ==========================================================================
+   2. Top Warm Gallery Strip
+   ========================================================================== */
+.gallery-topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 250;
+  height: 60px;
+  padding: 0 clamp(1rem, 3vw, 2.2rem);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  background: rgba(247, 240, 231, 0.86);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--line);
+}
+
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-shrink: 0;
+}
+
+.topbar-right {
+  flex-shrink: 0;
+}
+
+/* Center Photobooth Strip in Topbar */
+.topbar-photostrip-wrap {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  justify-content: center;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 2px 0;
+}
+
+.topbar-photostrip-wrap::-webkit-scrollbar {
+  display: none;
+}
+
+.topbar-photostrip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 6px;
+  background: #ffffff;
+  border: 1px solid rgba(91, 65, 48, 0.16);
+  border-radius: 4px;
+  box-shadow: 0 3px 10px rgba(72, 48, 33, 0.08);
+}
+
+.photostrip-thumb {
+  width: 46px;
+  height: 34px;
+  padding: 0;
+  border: none;
+  background: #e8dfd2;
+  overflow: hidden;
+  cursor: pointer;
+  flex-shrink: 0;
+  position: relative;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
+}
+
+.photostrip-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.photostrip-thumb:hover {
+  transform: scale(1.14) translateY(-1px);
+  z-index: 3;
+  box-shadow: 0 4px 12px rgba(72, 48, 33, 0.22);
+}
+
+.gallery-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 0.24rem 0.68rem 0.24rem 0.32rem;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.topbar-logo-img {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+}
+
+.topbar-names {
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: var(--ink);
+}
+
+.topbar-center {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  background: rgba(255, 253, 249, 0.78);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 3px;
+}
+
+.filter-pill {
+  background: transparent;
+  border: none;
+  border-radius: 999px;
+  padding: 0.3rem 0.82rem;
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.filter-pill.active {
+  background: var(--dark);
+  color: #faf3e8;
+}
+
+.live-ticker {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+/* ==========================================================================
+   3. VIEW 1: SUNLIT WOODEN MUSEUM HALL
+   ========================================================================== */
+.view-panel {
+  min-height: 100vh;
+  padding-top: 60px;
+}
+
+#museum-view {
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+  /* Warm late-afternoon sunlit gallery wall + honey-oak wooden floor */
+  background:
+    radial-gradient(ellipse at 18% 0%, rgba(255, 232, 192, 0.55) 0%, transparent 52%),
+    linear-gradient(
+      180deg,
+      #f8f2e8 0%,
+      var(--wall) 78%,
+      var(--floor) 78.2%,
+      var(--floor-deep) 100%
+    );
+}
+
+.gallery-hall {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-behavior: smooth;
+  padding: 0 clamp(2rem, 6vw, 5rem) 4.5rem;
+  gap: clamp(3rem, 6vw, 5.5rem);
+  scrollbar-width: none;
+}
+
+.gallery-hall::-webkit-scrollbar {
+  display: none;
+}
+
+.exhibits-track {
+  display: flex;
+  align-items: center;
+  gap: clamp(3rem, 6vw, 5.5rem);
+}
+
+.exhibit-station {
+  position: relative;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+}
+
+/* Warm Golden-Hour Gallery Ceiling Light */
+.wall-spotlight {
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 460px;
+  height: 380px;
+  background: radial-gradient(
+    ellipse at 50% 0%,
+    rgba(255, 244, 218, 0.92) 0%,
+    rgba(255, 228, 186, 0.28) 45%,
+    transparent 74%
+  );
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Entrance Title Wall */
+.entrance-wall {
+  width: min(560px, 86vw);
+}
+
+.entrance-content {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+}
+
+.exhibition-title {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: clamp(2.8rem, 6vw, 4.5rem);
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  margin: 0.7rem 0 1rem;
+  color: var(--ink);
+}
+
+.title-amp {
+  font-family: var(--font-hand);
+  color: var(--accent);
+  font-weight: 600;
+  margin: 0 0.1em;
+}
+
+.exhibition-desc {
+  font-size: 0.98rem;
+  color: var(--ink-soft);
+  margin: 0 0 1.8rem;
+  max-width: 46ch;
+  line-height: 1.8;
+}
+
+/* Warm Roasted Espresso Clock */
+.exhibit-clock {
+  display: grid;
+  grid-template-columns: repeat(3, 0.72fr) 1.35fr;
+  background: var(--dark);
+  color: #faf3e8;
+  border-radius: 18px;
+  overflow: hidden;
+  margin-bottom: 1.8rem;
+  box-shadow: 0 18px 38px rgba(72, 48, 33, 0.16);
+}
+
+.clock-item {
+  padding: 0.9rem 0.75rem;
+  border-right: 1px solid rgba(250, 243, 232, 0.12);
+}
+
+.clock-item:last-child {
+  border-right: none;
+}
+
+.clock-item strong {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 1.25rem;
+  line-height: 1.2;
+  color: #fff6e8;
+  font-variant-numeric: tabular-nums;
+}
+
+.clock-item span {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.1em;
+  color: var(--honey);
+}
+
+.entrance-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.walk-btn {
+  padding: 0.78rem 1.5rem;
+  border-radius: 999px;
+  border: none;
+  background: var(--accent);
+  color: #fffdf9;
+  font-family: var(--font-sans);
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 8px 22px rgba(197, 106, 75, 0.28);
+  transition: background-color 0.2s ease, transform 0.18s ease;
+}
+
+.walk-btn:hover {
+  background: var(--accent-hover);
+  transform: translateY(-2px);
+}
+
+.ghost-walk-btn {
+  padding: 0.78rem 1.35rem;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: rgba(255, 253, 249, 0.8);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 0.92rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.ghost-walk-btn:hover {
+  background: #ffffff;
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* Warm Walnut-Framed Museum Exhibit */
+.exhibit-card {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+  gap: 1.65rem;
+  cursor: pointer;
+}
+
+.art-frame {
+  width: clamp(275px, 34vw, 395px);
+  background: #fdfaf5;
+  padding: 18px;
+  border: 11px solid var(--wood);
+  border-radius: 4px;
+  box-shadow:
+    0 26px 52px rgba(72, 48, 33, 0.2),
+    0 6px 14px rgba(72, 48, 33, 0.1),
+    inset 0 2px 6px rgba(47, 36, 30, 0.08);
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+}
+
+.exhibit-card:hover .art-frame {
+  transform: translateY(-6px);
+  box-shadow:
+    0 34px 66px rgba(72, 48, 33, 0.24),
+    0 8px 18px rgba(72, 48, 33, 0.12);
+}
+
+.art-mat {
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: #e8dfd2;
+}
+
+.art-mat img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.6s ease;
+}
+
+.exhibit-card:hover .art-mat img {
+  transform: scale(1.04);
+}
+
+/* Warm Cream Gallery Wall Plaque */
+.wall-plaque {
+  width: 220px;
+  background: var(--card);
+  border: 1px solid rgba(91, 65, 48, 0.14);
+  border-radius: 12px;
+  padding: 1.05rem 1.1rem;
+  box-shadow: 0 8px 24px rgba(72, 48, 33, 0.08);
+  margin-bottom: 10px;
+}
+
+.plaque-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.45rem;
+}
+
+.plaque-num {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.plaque-cat {
+  font-size: 0.7rem;
+  color: var(--ink-muted);
+}
+
+.plaque-title {
+  font-family: var(--font-hand);
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin: 0 0 0.25rem;
+  line-height: 1.38;
+  color: var(--ink);
+}
+
+.plaque-date {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  color: var(--ink-muted);
+  margin: 0 0 0.55rem;
+}
+
+.plaque-excerpt {
+  font-size: 0.82rem;
+  color: var(--ink-soft);
+  margin: 0 0 0.65rem;
+  line-height: 1.65;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.plaque-cta {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+/* Final Empty Frame ("Add Story") */
+.empty-frame-card {
+  position: relative;
+  z-index: 2;
+  width: clamp(270px, 32vw, 355px);
+  height: 300px;
+  border: 2px dashed rgba(197, 106, 75, 0.42);
+  border-radius: 20px;
+  background: rgba(255, 253, 249, 0.62);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 2rem;
+  gap: 0.55rem;
+  cursor: pointer;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  transition: all 0.25s ease;
+}
+
+.empty-frame-card:hover {
+  background: #fffdf9;
+  border-color: var(--accent);
+  transform: translateY(-4px);
+  box-shadow: 0 18px 38px rgba(197, 106, 75, 0.14);
+}
+
+.empty-frame-plus {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+  display: grid;
+  place-items: center;
+  font-size: 1.6rem;
+  margin-bottom: 0.25rem;
+}
+
+.empty-frame-card strong {
+  font-size: 1.02rem;
+}
+
+.empty-frame-card span:last-child {
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+}
+
+/* Horizontal Walk HUD */
+.walk-hud {
+  position: fixed;
+  bottom: 1.6rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 220;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.42rem 0.75rem;
+  border-radius: 999px;
+  background: rgba(255, 253, 249, 0.9);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--line);
+  box-shadow: 0 6px 20px rgba(72, 48, 33, 0.08);
+}
+
+.hud-arrow {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid var(--line-strong);
+  background: var(--card);
+  color: var(--ink);
+  cursor: pointer;
+  font-size: 0.88rem;
+  transition: all 0.2s ease;
+}
+
+.hud-arrow:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+.walk-progress-wrap {
+  width: 110px;
+  height: 4px;
+  border-radius: 99px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.walk-progress-bar {
+  height: 100%;
+  width: 12%;
+  background: var(--accent);
+  border-radius: 99px;
+  transition: width 0.15s ease;
+}
+
+.walk-count {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   4. VIEW 2: COZY LOUNGE & LETTER MODE
+   ========================================================================== */
+.lounge-view {
+  padding: 84px 0 7.5rem;
+  background:
+    radial-gradient(circle at 80% 0%, rgba(255, 232, 192, 0.4) 0%, transparent 45%),
+    var(--wall-light);
+}
+
+.lounge-container {
+  width: min(1040px, 92vw);
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1.6rem;
+}
+
+.lounge-grid {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 1.6rem;
+}
+
+/* Warm Espresso Vinyl Deck */
+.dark-deck-card {
+  background: var(--dark);
+  color: #faf3e8;
+  border-radius: 24px;
+  padding: 1.7rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.25rem;
+  box-shadow: 0 18px 40px rgba(72, 48, 33, 0.14);
+}
+
+.deck-top,
+.deck-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.mood-switch {
+  display: inline-flex;
+  background: rgba(250, 243, 232, 0.1);
+  border-radius: 999px;
+  padding: 3px;
+}
+
+.mood-btn {
+  background: transparent;
+  border: none;
+  border-radius: 999px;
+  padding: 0.28rem 0.72rem;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: rgba(250, 243, 232, 0.68);
+  cursor: pointer;
+}
+
+.mood-btn.active {
+  background: var(--honey);
+  color: var(--dark);
+  font-weight: 700;
+}
+
+.deck-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 1.2rem 0;
+  border-radius: 16px;
+  background: rgba(255, 244, 224, 0.05);
+}
+
+.vinyl-disc {
+  width: 186px;
+  height: 186px;
+  border-radius: 50%;
+  background: radial-gradient(circle at center, #1b1512 0%, #312722 55%, #16110e 100%);
+  position: relative;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.35);
+}
+
+.vinyl-disc.is-spinning {
+  animation: spinVinyl 6s linear infinite;
+}
+
+@keyframes spinVinyl {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.vinyl-grooves {
+  position: absolute;
+  inset: 10px;
+  border-radius: 50%;
+  background: repeating-radial-gradient(
+    circle at center,
+    rgba(255, 240, 220, 0.07) 0px,
+    rgba(255, 240, 220, 0.07) 1px,
+    transparent 2px,
+    transparent 5px
+  );
+}
+
+.vinyl-label {
+  position: relative;
+  z-index: 2;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fffdf9;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 0.52rem;
+}
+
+.vinyl-label strong {
+  font-family: var(--font-hand);
+  font-size: 0.88rem;
+}
+
+.tonearm {
+  position: absolute;
+  top: 18px;
+  right: 30px;
+  width: 5px;
+  height: 108px;
+  background: #e6d8c7;
+  border-radius: 99px;
+  transform-origin: top center;
+  transform: rotate(12deg);
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.tonearm.is-playing {
+  transform: rotate(28deg);
+}
+
+.deck-title {
+  margin: 0;
+  font-weight: 600;
+  font-size: 0.94rem;
+}
+
+.deck-sub {
+  margin: 0.15rem 0 0;
+  font-size: 0.78rem;
+  color: rgba(250, 243, 232, 0.6);
+}
+
+/* Warm Receipt Card */
+.receipt-card {
+  background: var(--card);
+  border: 1px solid var(--line-strong);
+  border-radius: 24px;
+  padding: 1.75rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: 0 12px 30px rgba(72, 48, 33, 0.06);
+}
+
+.receipt-head {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.receipt-head strong {
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  letter-spacing: 0.06em;
+}
+
+.receipt-head span {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--ink-muted);
+}
+
+.receipt-dash {
+  border-top: 1px dashed var(--line-strong);
+  margin: 1rem 0;
+}
+
+.receipt-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.72rem;
+  font-size: 0.88rem;
+}
+
+.receipt-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.receipt-list li span:last-child {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.receipt-barcode {
+  height: 28px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--ink) 0px,
+    var(--ink) 2px,
+    transparent 2px,
+    transparent 4px,
+    var(--ink) 4px,
+    var(--ink) 5px,
+    transparent 5px,
+    transparent 9px
+  );
+  opacity: 0.62;
+}
+
+/* Warm Letter Card */
+.lounge-letter-card {
+  background: var(--card);
+  border: 1px solid var(--line-strong);
+  border-radius: 24px;
+  padding: clamp(1.8rem, 4vw, 2.8rem);
+  box-shadow: 0 12px 30px rgba(72, 48, 33, 0.06);
+}
+
+.letter-meta {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 1.1rem;
+}
+
+.letter-salutation {
+  font-family: var(--font-hand);
+  margin: 0 0 1rem;
+  font-size: 1.38rem;
+  color: var(--ink);
+}
+
+.letter-body {
+  white-space: pre-line;
+  color: var(--ink-soft);
+  line-height: 2;
+  font-size: 0.98rem;
+}
+
+.letter-signoff {
+  margin: 1.6rem 0 0;
+  text-align: right;
+  font-family: var(--font-hand);
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+/* Lounge Boxes */
+.lounge-box {
+  background: var(--card);
+  border: 1px solid var(--line-strong);
+  border-radius: 24px;
+  padding: 1.75rem;
+  box-shadow: 0 12px 30px rgba(72, 48, 33, 0.05);
+}
+
+.lounge-heading {
+  margin: 0.4rem 0 1.1rem;
+  font-size: 1.22rem;
+}
+
+.checklist {
+  list-style: none;
+  margin: 0 0 1rem;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.checklist-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.68rem 0.9rem;
+  border-radius: 12px;
+  background: var(--wall-light);
+}
+
+.check-box {
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  border: 1.5px solid var(--line-strong);
+  background: #ffffff;
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  font-size: 0.74rem;
+}
+
+.checklist-item.done .check-box {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.check-text {
+  flex: 1;
+  font-size: 0.9rem;
+}
+
+.checklist-item.done .check-text {
+  text-decoration: line-through;
+  color: var(--ink-muted);
+}
+
+.check-remove {
+  background: none;
+  border: none;
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+
+.checklist-form {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.checklist-form input {
+  flex: 1;
+  padding: 0.65rem 0.95rem;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--wall-light);
+  font-family: var(--font-sans);
+  font-size: 0.88rem;
+  outline: none;
+}
+
+.finale-box {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.finale-question {
+  font-size: 1.28rem;
+  line-height: 1.5;
+  margin: 0.6rem 0 1.5rem;
+}
+
+.finale-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 0.75rem;
+  min-height: 48px;
+}
+
+.coupon-ticket {
+  display: flex;
+  text-align: left;
+  border: 1.5px dashed var(--accent);
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--wall-light);
+  margin-top: 1rem;
+}
+
+.coupon-ticket > div:first-child {
+  padding: 1rem 1.15rem;
+  flex: 1;
+}
+
+.coupon-ticket h4 {
+  margin: 0.2rem 0 0.3rem;
+  font-size: 1.05rem;
+  color: var(--accent);
+}
+
+.coupon-ticket p {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--ink-soft);
+}
+
+.coupon-stub {
+  width: 84px;
+  display: grid;
+  place-items: center;
+  background: var(--accent);
+  color: #fffdf9;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+/* ==========================================================================
+   5. WARM ESPRESSO FLOATING BOTTOM DOCK
+   ========================================================================== */
+.floating-dock {
+  position: fixed;
+  bottom: 1.15rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 320;
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.35rem;
+  border-radius: 999px;
+  background: rgba(44, 34, 29, 0.92);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 14px 36px rgba(44, 34, 29, 0.28);
+}
+
+.dock-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.52rem 0.95rem;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: rgba(250, 243, 232, 0.78);
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+
+.dock-btn:hover {
+  color: #fffdf9;
+  background: rgba(250, 243, 232, 0.1);
+}
+
+.dock-btn.active {
+  background: #fffdf9;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.dock-btn-accent {
+  background: var(--accent);
+  color: #fffdf9;
+  font-weight: 600;
+}
+
+.dock-btn-accent:hover {
+  background: var(--accent-hover);
+}
+
+.music-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(250, 243, 232, 0.4);
+}
+
+.music-dot.playing {
+  background: var(--honey);
+  box-shadow: 0 0 0 3px rgba(232, 185, 126, 0.28);
+}
+
+/* ==========================================================================
+   6. MODALS & CURATOR STUDIO
+   ========================================================================== */
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  display: grid;
+  place-items: center;
+  padding: 1.25rem;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.28s ease, visibility 0.28s ease;
+}
+
+.modal.is-open {
+  opacity: 1;
+  visibility: visible;
+}
+
+.modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(44, 34, 29, 0.52);
+  backdrop-filter: blur(6px);
+}
+
+.inspect-sheet {
+  position: relative;
+  z-index: 2;
+  width: min(900px, 94vw);
+  max-height: 88vh;
+  overflow-y: auto;
+  background: var(--card);
+  border-radius: 24px;
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  box-shadow: 0 30px 70px rgba(44, 34, 29, 0.35);
+}
+
+.inspect-close {
+  position: absolute;
+  top: 0.9rem;
+  right: 0.9rem;
+  z-index: 5;
+}
+
+.inspect-photo {
+  background: #231b17;
+  display: grid;
+  place-items: center;
+  min-height: 320px;
+}
+
+.inspect-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.inspect-plaque {
+  padding: 2rem 1.8rem;
+  display: flex;
+  flex-direction: column;
+}
+
+.inspect-tags {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-bottom: 0.7rem;
+}
+
+.cat-chip {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.inspect-plaque h2 {
+  font-family: var(--font-hand);
+  margin: 0 0 0.3rem;
+  font-size: 1.5rem;
+}
+
+.inspect-meta {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+  margin: 0 0 1.2rem;
+}
+
+.inspect-story {
+  font-size: 0.96rem;
+  line-height: 1.85;
+  color: var(--ink-soft);
+  margin: 0 0 1.8rem;
+  flex: 1;
+}
+
+.inspect-actions {
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+
+/* Curator Add-Story Modal */
+.curator-sheet {
+  position: relative;
+  z-index: 2;
+  width: min(520px, 94vw);
+  max-height: 90vh;
+  overflow-y: auto;
+  background: var(--card);
+  border-radius: 24px;
+  padding: 1.6rem 1.75rem 1.8rem;
+  box-shadow: 0 30px 70px rgba(44, 34, 29, 0.3);
+}
+
+.sheet-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 1.2rem;
+}
+
+.sheet-header h3 {
+  margin: 0.2rem 0 0;
+  font-size: 1.2rem;
+}
+
+.curator-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.photo-dropzone {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 160px;
+  border: 1.5px dashed var(--line-strong);
+  border-radius: 16px;
+  background: var(--wall-light);
+  cursor: pointer;
+  overflow: hidden;
+  transition: border-color 0.2s ease;
+}
+
+.photo-dropzone:hover {
+  border-color: var(--accent);
+}
+
+.photo-dropzone input {
+  display: none;
+}
+
+.photo-dropzone img {
+  width: 100%;
+  height: 190px;
+  object-fit: cover;
+  display: block;
+}
+
+.dropzone-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 1.2rem;
+  gap: 0.25rem;
+}
+
+.dropzone-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+  display: grid;
+  place-items: center;
+  font-size: 1.3rem;
+}
+
+.dropzone-placeholder strong {
+  font-size: 0.9rem;
+}
+
+.dropzone-placeholder span:last-child {
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+}
+
+/* Buttons & Form Inputs */
+.accent-pill-btn,
+.dark-pill-btn,
+.white-pill-btn,
+.outline-pill-btn {
+  padding: 0.68rem 1.35rem;
+  border-radius: 999px;
+  font-family: var(--font-sans);
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.accent-pill-btn {
+  background: var(--accent);
+  color: #fffdf9;
+  border: 1px solid var(--accent);
+}
+
+.accent-pill-btn:hover {
+  background: var(--accent-hover);
+}
+
+.dark-pill-btn {
+  background: var(--dark);
+  color: #faf3e8;
+  border: 1px solid var(--dark);
+}
+
+.white-pill-btn {
+  background: #fffdf9;
+  color: var(--ink);
+  border: 1px solid #fffdf9;
+}
+
+.outline-pill-btn {
+  background: var(--card);
+  color: var(--ink);
+  border: 1px solid var(--line-strong);
+}
+
+.danger-btn {
+  color: var(--heart);
+  border-color: rgba(212, 93, 93, 0.35);
+}
+
+.full-width {
+  width: 100%;
+}
+
+.close-x {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--line-strong);
+  background: var(--card);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.8rem;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.form-group label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.form-group input,
+.form-group textarea,
+.form-group select {
+  padding: 0.62rem 0.82rem;
+  border-radius: 12px;
+  border: 1px solid var(--line-strong);
+  background: var(--wall-light);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  outline: none;
+}
+
+.form-group input:focus,
+.form-group textarea:focus,
+.form-group select:focus {
+  border-color: var(--accent);
+  background: #ffffff;
+}
+
+/* Settings Drawer */
+.drawer {
+  position: fixed;
+  inset: 0;
+  z-index: 950;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.28s ease, visibility 0.28s ease;
+}
+
+.drawer.is-open {
+  opacity: 1;
+  visibility: visible;
+}
+
+.drawer-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(44, 34, 29, 0.42);
+  backdrop-filter: blur(4px);
+}
+
+.drawer-panel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(440px, 94vw);
+  background: var(--card);
+  display: flex;
+  flex-direction: column;
+  transform: translateX(100%);
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.drawer.is-open .drawer-panel {
+  transform: translateX(0);
+}
+
+.drawer-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 1.3rem 1.5rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.drawer-header h3 {
+  margin: 0 0 0.2rem;
+}
+
+.drawer-header p {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+}
+
+.drawer-body {
+  padding: 1.3rem 1.5rem 2rem;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.95rem;
+}
+
+.drawer-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  margin-top: 0.4rem;
+}
+
+.drawer-secondary {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.65rem;
+}
+
+.file-pick-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.62rem 0.82rem;
+  border-radius: 12px;
+  border: 1px dashed var(--line-strong);
+  background: var(--wall-light);
+  color: var(--ink);
+  font-size: 0.82rem;
+  font-weight: 500;
+  cursor: pointer;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.file-pick-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.file-pick-btn input {
+  display: none;
+}
+
+.yt-embed-box {
+  width: 100%;
+  min-height: 205px;
+  aspect-ratio: 16 / 9;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: #1c1613;
+  flex-shrink: 0;
+}
+
+.yt-embed-box iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+
+.yt-warning {
+  margin: -0.35rem 0 0;
+  padding: 0.6rem 0.75rem;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  color: var(--accent-hover);
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+
+/* Confetti & Toast */
+.confetti-canvas {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 980;
+}
+
+.toast {
+  position: fixed;
+  top: 4.5rem;
+  left: 50%;
+  transform: translateX(-50%) translateY(-10px);
+  z-index: 1200;
+  background: var(--dark);
+  color: #faf3e8;
+  border-radius: 999px;
+  padding: 0.62rem 1.25rem;
+  font-size: 0.84rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ==========================================================================
+   Responsive
+   ========================================================================== */
+@media (max-width: 860px) {
+  .topbar-center {
+    display: none;
+  }
+  .exhibit-card {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+  .wall-plaque {
+    width: clamp(275px, 76vw, 360px);
+  }
+  .lounge-grid,
+  .inspect-sheet {
+    grid-template-columns: 1fr;
+  }
+  .floating-dock {
+    width: 94vw;
+    justify-content: space-between;
+    overflow-x: auto;
+  }
+  .dock-btn {
+    padding: 0.48rem 0.72rem;
+    font-size: 0.76rem;
+  }
+}
+
+@media (max-width: 540px) {
+  .exhibit-clock {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .form-row,
+  .drawer-secondary {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ==========================================================================
+   3D FIRST-PERSON WALKABLE MUSEUM CORRIDOR STYLES
+   ========================================================================== */
+.museum-3d-viewport {
+  position: absolute;
+  inset: 0;
+  perspective: 860px;
+  perspective-origin: 50% 48%;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 30%, #f5ecdf 0%, #dfd2be 100%);
+  cursor: grab;
+  user-select: none;
+}
+
+.museum-3d-viewport.is-looking {
+  cursor: grabbing;
+}
+
+.museum-3d-camera,
+.museum-3d-world {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.m3d-surface {
+  position: absolute;
+  top: 0;
+  left: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+/* Warm Honey-Oak Wood Parquet Floor */
+.m3d-floor {
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(91, 65, 48, 0.08) 0px,
+      rgba(91, 65, 48, 0.08) 2px,
+      transparent 2px,
+      transparent 92px
+    ),
+    repeating-linear-gradient(
+      0deg,
+      rgba(91, 65, 48, 0.05) 0px,
+      rgba(91, 65, 48, 0.05) 2px,
+      transparent 2px,
+      transparent 240px
+    ),
+    linear-gradient(180deg, #cbb395 0%, #decab0 45%, #d6be9f 100%);
+}
+
+/* Warm Ceiling with Soft Recessed Gallery Spotlights */
+.m3d-ceiling {
+  background:
+    radial-gradient(circle at 50% 220px, rgba(255, 250, 232, 0.95) 0%, rgba(255, 240, 206, 0.25) 70px, transparent 150px),
+    repeating-linear-gradient(
+      0deg,
+      #f6efe4 0px,
+      #f6efe4 650px,
+      #eadfce 650px,
+      #eadfce 660px
+    );
+}
+
+/* Warm Sunlit Linen Gallery Walls with Wooden Baseboard */
+.m3d-wall {
+  background:
+    linear-gradient(
+      180deg,
+      #ece1d2 0%,
+      #f6efe6 14%,
+      #f2e8da 84%,
+      #cbb79d 84.5%,
+      #8b6d55 88%,
+      #6a503d 100%
+    );
+}
+
+.m3d-wall-end {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  background:
+    radial-gradient(ellipse at 50% 25%, rgba(255, 246, 224, 0.95) 0%, transparent 62%),
+    linear-gradient(180deg, #ece1d2 0%, #f5ede2 84%, #6a503d 88%);
+}
+
+.m3d-end-content {
+  position: relative;
+  z-index: 2;
+  max-width: 520px;
+  padding: 2.5rem;
+}
+
+.m3d-end-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.16em;
+  color: var(--accent);
+  margin: 0 0 0.75rem;
+}
+
+.m3d-end-content h3 {
+  font-family: var(--font-hand);
+  font-size: 1.75rem;
+  margin: 0 0 1.4rem;
+  color: var(--ink);
+}
+
+.m3d-add-wall-btn {
+  padding: 0.9rem 1.8rem;
+  border-radius: 999px;
+  border: none;
+  background: var(--accent);
+  color: #fffdf9;
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 12px 28px rgba(197, 106, 75, 0.35);
+}
+
+.m3d-add-wall-btn:hover {
+  background: var(--accent-hover);
+}
+
+/* 3D Framed Exhibit on Left & Right Walls */
+.m3d-exhibit {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-style: preserve-3d;
+  cursor: pointer;
+}
+
+.m3d-spotlight-cone {
+  position: absolute;
+  top: -195px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 460px;
+  height: 360px;
+  background: radial-gradient(
+    ellipse at 50% 0%,
+    rgba(255, 246, 220, 0.85) 0%,
+    rgba(255, 232, 190, 0.2) 50%,
+    transparent 76%
+  );
+  pointer-events: none;
+}
+
+.m3d-exhibit-row {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 24px;
+}
+
+.m3d-walnut-frame {
+  width: 340px;
+  background: #fdfaf5;
+  padding: 16px;
+  border: 12px solid #5b4130;
+  border-radius: 4px;
+  box-shadow:
+    0 24px 44px rgba(56, 38, 26, 0.28),
+    inset 0 2px 6px rgba(47, 36, 30, 0.12);
+  transition: transform 0.25s ease;
+}
+
+.m3d-exhibit:hover .m3d-walnut-frame {
+  transform: scale(1.03);
+}
+
+.m3d-mat {
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: #e6dccf;
+}
+
+.m3d-mat img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.m3d-plaque {
+  width: 195px;
+  background: rgba(255, 253, 249, 0.96);
+  border: 1px solid rgba(91, 65, 48, 0.18);
+  border-radius: 10px;
+  padding: 14px 16px;
+  box-shadow: 0 10px 24px rgba(56, 38, 26, 0.12);
+  margin-bottom: 10px;
+}
+
+.m3d-plaque-code {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 5px;
+}
+
+.m3d-plaque h4 {
+  font-family: var(--font-hand);
+  font-size: 1.05rem;
+  margin: 0 0 4px;
+  color: var(--ink);
+  line-height: 1.35;
+}
+
+.m3d-plaque-date {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  color: var(--ink-muted);
+  margin: 0 0 8px;
+}
+
+.m3d-plaque-hint {
+  font-size: 0.72rem;
+  color: var(--accent);
+  font-weight: 600;
+  margin: 0;
+}
+
+/* Warm Museum Lobby Overlay */
+.museum-lobby {
+  position: absolute;
+  inset: 0;
+  z-index: 120;
+  display: grid;
+  place-items: center;
+  padding: 5rem 1.5rem 6rem;
+  background: rgba(243, 234, 223, 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition: opacity 0.6s ease, visibility 0.6s ease, transform 0.6s ease;
+}
+
+.museum-lobby.is-entered {
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(1.04);
+  pointer-events: none;
+}
+
+.lobby-card {
+  width: min(590px, 94vw);
+  background: rgba(255, 253, 249, 0.92);
+  border: 1px solid var(--line-strong);
+  border-radius: 28px;
+  padding: clamp(1.8rem, 4vw, 2.8rem);
+  box-shadow: 0 26px 65px rgba(72, 48, 33, 0.16);
+}
+
+.lobby-controls-hint {
+  margin: 1.25rem 0 0;
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+}
+
+/* 3D Walking UI Overlay (Walk Pad + Minimap + Location Pill) */
+.museum-walk-ui {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 210;
+}
+
+.museum-walk-ui .walk-hud,
+.museum-walk-ui .walk-pad,
+.museum-walk-ui .museum-minimap {
+  pointer-events: auto;
+}
+
+.walk-location {
+  font-family: var(--font-hand);
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--ink);
+  max-width: 190px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.walk-pad {
+  position: fixed;
+  bottom: 5.2rem;
+  left: 1.4rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.32rem;
+}
+
+.pad-mid {
+  display: flex;
+  gap: 0.32rem;
+}
+
+.pad-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  border: 1px solid var(--line-strong);
+  background: rgba(255, 253, 249, 0.88);
+  backdrop-filter: blur(8px);
+  color: var(--ink);
+  font-size: 0.86rem;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(72, 48, 33, 0.1);
+}
+
+.pad-btn:active {
+  background: var(--accent);
+  color: #ffffff;
+  transform: scale(0.94);
+}
+
+/* Floorplan Minimap */
+.museum-minimap {
+  position: fixed;
+  bottom: 5.2rem;
+  right: 1.4rem;
+  width: 68px;
+  padding: 0.5rem 0.45rem;
+  border-radius: 14px;
+  background: rgba(255, 253, 249, 0.86);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--line);
+  text-align: center;
+  box-shadow: 0 6px 18px rgba(72, 48, 33, 0.1);
+}
+
+.minimap-title {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.1em;
+  color: var(--ink-muted);
+  margin-bottom: 0.3rem;
+}
+
+.minimap-corridor {
+  position: relative;
+  height: 112px;
+  border-radius: 8px;
+  background: var(--wall);
+  border: 1px solid var(--line-strong);
+  overflow: hidden;
+}
+
+.minimap-art-dot {
+  position: absolute;
+  width: 5px;
+  height: 9px;
+  border-radius: 2px;
+  background: var(--wood);
+  transform: translate(-50%, -50%);
+}
+
+.minimap-player {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px rgba(197, 106, 75, 0.28);
+}
+
+.minimap-player::after {
+  content: "";
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  border-bottom: 7px solid var(--accent);
+}
+
+@media (max-width: 640px) {
+  .museum-minimap {
+    display: none;
+  }
+  .walk-pad {
+    bottom: 8.4rem;
+    left: 1rem;
+  }
+}
