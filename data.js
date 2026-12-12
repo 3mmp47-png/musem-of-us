@@ -6,7 +6,7 @@ window.MUSEUM_PUBLISHED_DATA = {
   "startDate": "2026-06-30",
   "passcode": "3006",
   "youtubeUrl": "https://youtu.be/9nDjgusMmCY",
-  "youtubeStart": "00:49",
+  "youtubeStart": "00:47",
   "lead": "นิทรรศการส่วนตัวที่รวบรวมความทรงจำ รูปถ่าย และเรื่องราวเล็กๆ ของเราสองคน ตั้งแต่ 30 June 2026 เป็นต้นมา เดินเลื่อนไปทางขวาเพื่อชมชิ้นงาน หรือกดเพิ่มเรื่องราวใหม่ขึ้นผนังได้เลย",
   "exhibits": [
     {
