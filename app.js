@@ -5,6 +5,9 @@
 
 (function () {
   const STORAGE_KEY = "museum_of_us_chalisa_v4";
+  const GH_TOKEN_KEY = "museum_of_us_gh_token_local_only";
+  const GH_REPO = "3mmp47-png/musem-of-us";
+  const GH_BRANCH = "main";
 
   const CAT_LABELS = {
     date: "เดต & เที่ยว",
@@ -231,6 +234,97 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
     } catch {
       showToast("พื้นที่เบราว์เซอร์เต็ม ลองใช้รูปขนาดเล็กลงนะ");
+    }
+  }
+
+  function getGhToken() {
+    try {
+      return (localStorage.getItem(GH_TOKEN_KEY) || "").trim();
+    } catch {
+      return "";
+    }
+  }
+
+  function setGhToken(token) {
+    try {
+      const clean = (token || "").trim();
+      if (clean) localStorage.setItem(GH_TOKEN_KEY, clean);
+      else localStorage.removeItem(GH_TOKEN_KEY);
+    } catch {}
+  }
+
+  function buildDataJsString() {
+    return (
+      "// Auto-synced from MUSEM OF US\nwindow.MUSEUM_PUBLISHED_DATA = " +
+      JSON.stringify(config, null, 2) +
+      ";\n"
+    );
+  }
+
+  function utf8ToBase64(str) {
+    const bytes = new TextEncoder().encode(str);
+    let binary = "";
+    const chunk = 0x8000;
+    for (let i = 0; i < bytes.length; i += chunk) {
+      binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+    }
+    return btoa(binary);
+  }
+
+  let syncInFlight = false;
+  async function syncToGitHub(commitMsg) {
+    const token = getGhToken();
+    if (!token || syncInFlight) return false;
+    syncInFlight = true;
+    const statusEl = document.getElementById("gh-sync-status");
+    if (statusEl) statusEl.textContent = "กำลังอัปเดตขึ้น GitHub อัตโนมัติ...";
+
+    try {
+      const apiUrl = `https://api.github.com/repos/${GH_REPO}/contents/data.js`;
+      const headers = {
+        Authorization: `Bearer ${token}`,
+        Accept: "application/vnd.github+json",
+      };
+
+      // 1. Get current file SHA
+      let sha = undefined;
+      const getRes = await fetch(`${apiUrl}?ref=${GH_BRANCH}&t=${Date.now()}`, { headers });
+      if (getRes.ok) {
+        const meta = await getRes.json();
+        sha = meta.sha;
+      }
+
+      // 2. Commit updated data.js directly to main
+      const putRes = await fetch(apiUrl, {
+        method: "PUT",
+        headers: { ...headers, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          message: commitMsg || "Update MUSEM OF US stories",
+          content: utf8ToBase64(buildDataJsString()),
+          branch: GH_BRANCH,
+          ...(sha ? { sha } : {}),
+        }),
+      });
+
+      if (!putRes.ok) {
+        const errText = await putRes.text();
+        console.error("GitHub sync failed:", putRes.status, errText);
+        if (statusEl) {
+          statusEl.textContent = "อัปเดตไม่สำเร็จ — ตรวจสอบว่า Token มีสิทธิ์ Contents: Read & Write";
+        }
+        showToast("เชื่อมต่อ GitHub ไม่สำเร็จ ลองเช็ก Token อีกครั้งนะ");
+        return false;
+      }
+
+      if (statusEl) statusEl.textContent = "เชื่อมต่อแล้ว ✓ อัปเดตขึ้นเว็บจริงอัตโนมัติ";
+      showToast("อัปเดตขึ้นเว็บจริง (GitHub) แล้ว! รอ ~30 วิแฟนจะเห็นทันที ✦");
+      return true;
+    } catch (err) {
+      console.error("GitHub sync error:", err);
+      showToast("ไม่สามารถเชื่อมต่อ GitHub ได้ในขณะนี้");
+      return false;
+    } finally {
+      syncInFlight = false;
     }
   }
 
@@ -497,6 +591,7 @@
     closeInspectModal();
     renderMuseumExhibits();
     showToast("ลบชิ้นงานออกจากผนังแล้ว");
+    syncToGitHub("Remove exhibit from MUSEM OF US");
   });
 
   // ========================================================================
@@ -596,6 +691,7 @@
 
       if (window.romanticSynth) window.romanticSynth.playChime();
       showToast("แขวนเรื่องราวใหม่ขึ้นผนังพิพิธภัณฑ์แล้ว ✦");
+      syncToGitHub(`Add memory: ${newExhibit.title}`);
 
       requestAnimationFrame(() => {
         hall.scrollTo({ left: hall.scrollWidth - hall.clientWidth - 260, behavior: "smooth" });
@@ -710,6 +806,11 @@
       document.getElementById("cfg-youtube-start").value = config.youtubeStart || "00:00";
       document.getElementById("audio-file-label").textContent =
         localAudioName || "เลือกไฟล์ MP3 / M4A";
+      const existingToken = getGhToken();
+      document.getElementById("cfg-gh-token").value = existingToken;
+      document.getElementById("gh-sync-status").textContent = existingToken
+        ? "เชื่อมต่อ GitHub แล้ว ✓ เพิ่มรูปหรือแก้ข้อมูลจะอัปเดตขึ้นเว็บจริงอัตโนมัติ"
+        : "ยังไม่ได้เชื่อมต่อ — ใส่ Token ครั้งเดียว เวลาเพิ่มรูป/แก้ข้อมูลจะอัปเดตขึ้นเว็บจริงอัตโนมัติ";
       syncMusicBtn();
       drawer.classList.add("is-open");
       drawer.setAttribute("aria-hidden", "false");
@@ -736,6 +837,7 @@
           renderAll();
           document.getElementById("logo-file-label").textContent = file.name;
           showToast("เปลี่ยนโลโก้เว็บเรียบร้อย ✦");
+          syncToGitHub("Update site logo");
         };
         img.src = reader.result;
       };
@@ -825,6 +927,9 @@
       config.youtubeUrl = rawYt;
       config.youtubeStart = rawStart;
 
+      const newToken = document.getElementById("cfg-gh-token").value.trim();
+      setGhToken(newToken);
+
       saveConfig();
       renderAll();
       if (ytChanged) {
@@ -839,6 +944,9 @@
         }
       } else {
         showToast("บันทึกการตั้งค่าแล้ว");
+      }
+      if (newToken) {
+        syncToGitHub("Update MUSEM OF US settings");
       }
       if (!config.youtubeUrl || window.location.protocol !== "file:") {
         close();

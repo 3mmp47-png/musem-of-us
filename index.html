@@ -328,6 +328,19 @@
 
         <audio id="local-audio-player" loop preload="auto"></audio>
 
+        <div class="form-group">
+          <label for="cfg-gh-token">GitHub Token (เปิดระบบอัปเดตเว็บจริงอัตโนมัติ)</label>
+          <input
+            type="password"
+            id="cfg-gh-token"
+            placeholder="วาง github_pat_... (เก็บไว้แค่ในเครื่องนี้ ไม่หลุดขึ้นเว็บ)"
+            autocomplete="off"
+          />
+          <span class="field-hint" id="gh-sync-status">
+            ยังไม่ได้เชื่อมต่อ — ใส่ Token ครั้งเดียว เวลาเพิ่มรูป/แก้ข้อมูลจะอัปเดตขึ้นเว็บจริงอัตโนมัติ
+          </span>
+        </div>
+
         <div class="drawer-actions">
           <button type="submit" class="accent-pill-btn full-width">บันทึกการตั้งค่า</button>
           <button type="button" id="export-data-btn" class="dark-pill-btn full-width">
