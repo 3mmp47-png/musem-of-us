@@ -390,7 +390,6 @@
     }
 
     document.getElementById("hero-lead").textContent = config.lead;
-    document.getElementById("lock-hint").textContent = `รหัส 4 หลัก (ใบ้: ${config.passcode})`;
     document.getElementById("entrance-since").textContent = `SINCE ${formatLongEnDate(
       config.startDate
     )}`;
@@ -501,9 +500,6 @@
     document.getElementById("topbar-days").textContent = `${totalDays.toLocaleString(
       "en-US"
     )} DAYS · ${formatShortDate(config.startDate)}`;
-    document.getElementById("lock-ticket-no").textContent = `SINCE ${formatShortDate(
-      config.startDate
-    )}`;
   }
 
   // ========================================================================
@@ -735,7 +731,7 @@
           setTimeout(unlock, 160);
         } else {
           dotsBox.classList.add("shake");
-          errorEl.textContent = `รหัสไม่ถูกต้องนะ ลอง ${config.passcode} ดูสิ`;
+          errorEl.textContent = "รหัสไม่ถูกต้อง ลองใหม่อีกครั้งนะ";
           setTimeout(() => {
             dotsBox.classList.remove("shake");
             entered = "";
