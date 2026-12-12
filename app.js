@@ -398,7 +398,18 @@
     renderMuseumExhibits();
   }
 
+  function sortExhibitsByDate() {
+    config.exhibits.sort((a, b) => {
+      const da = new Date((a.date || "9999-12-31") + "T00:00:00").getTime();
+      const db = new Date((b.date || "9999-12-31") + "T00:00:00").getTime();
+      const safeA = Number.isNaN(da) ? Number.MAX_SAFE_INTEGER : da;
+      const safeB = Number.isNaN(db) ? Number.MAX_SAFE_INTEGER : db;
+      return safeA - safeB;
+    });
+  }
+
   function renderMuseumExhibits() {
+    sortExhibitsByDate();
     const track = document.getElementById("exhibits-track");
     const strip = document.getElementById("topbar-photostrip");
     track.innerHTML = "";
@@ -408,6 +419,7 @@
     config.exhibits.forEach((ex, idx) => {
       const station = document.createElement("section");
       station.className = "exhibit-station";
+      station.dataset.exhibitId = ex.id;
       const code = `ITEM ${String(idx + 1).padStart(2, "0")}`;
       const catLabel = CAT_LABELS[ex.category] || "ความทรงจำ";
 
@@ -681,16 +693,20 @@
       };
 
       config.exhibits.push(newExhibit);
+      sortExhibitsByDate();
       saveConfig();
       closeAddStoryModal();
       renderMuseumExhibits();
 
       if (window.romanticSynth) window.romanticSynth.playChime();
-      showToast("แขวนเรื่องราวใหม่ขึ้นผนังพิพิธภัณฑ์แล้ว ✦");
+      showToast("แขวนเรื่องราวใหม่และเรียงตามวันที่ให้แล้ว ✦");
       syncToGitHub(`Add memory: ${newExhibit.title}`);
 
       requestAnimationFrame(() => {
-        hall.scrollTo({ left: hall.scrollWidth - hall.clientWidth - 260, behavior: "smooth" });
+        const target = document.querySelector(`[data-exhibit-id="${newExhibit.id}"]`);
+        if (target) {
+          target.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+        }
       });
     });
   }
